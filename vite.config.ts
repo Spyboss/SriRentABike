@@ -1,14 +1,18 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tsconfigPaths from "vite-tsconfig-paths";
+import path from "path";
 
 // https://vite.dev/config/
 export default defineConfig({
   build: {
     sourcemap: 'hidden',
   },
-  optimizeDeps: {
-    include: ['embla-carousel-react', 'embla-carousel-autoplay'],
+  resolve: {
+    alias: {
+      "embla-carousel-react": path.resolve(__dirname, "node_modules/embla-carousel-react"),
+      "embla-carousel-autoplay": path.resolve(__dirname, "node_modules/embla-carousel-autoplay"),
+    },
   },
   plugins: [
     react({
