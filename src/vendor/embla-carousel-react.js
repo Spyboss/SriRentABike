@@ -1,6 +1,6 @@
 import { useRef, useState, useCallback, useEffect } from 'react';
-import { areOptionsEqual, arePluginsEqual, canUseDOM } from 'embla-carousel-reactive-utils';
-import EmblaCarousel from 'embla-carousel';
+import { areOptionsEqual, arePluginsEqual, canUseDOM } from './embla-carousel-reactive-utils/index.js';
+import EmblaCarousel from './embla-carousel/index.js';
 
 function useEmblaCarousel(options = {}, plugins = []) {
   const storedOptions = useRef(options);
