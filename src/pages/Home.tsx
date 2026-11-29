@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useRef, useState, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import { useNavigate } from "react-router-dom";
 import {
@@ -8,15 +8,67 @@ import {
   Mail,
   Clock,
   Car,
+  ChevronUp,
+  ChevronDown,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Logo } from "@/components/Logo";
+import useEmblaCarousel from "embla-carousel-react";
+import useEmblaCarouselAutoplay from "embla-carousel-autoplay";
 
 export default function Home() {
   const navigate = useNavigate();
 
   const handlePublicForm = () => navigate("/rent");
   const handleAdminLogin = () => navigate("/login");
+
+  /* --- Carousel state (mobile gallery) --- */
+  const [emblaRef, emblaApi] = useEmblaCarousel(
+    { loop: false, align: "start", slidesToScroll: 1 },
+    [useEmblaCarouselAutoplay({ delay: 5000, stopOnInteraction: true })]
+  );
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [scrollSnaps, setScrollSnaps] = useState<number[]>([]);
+  const [canScrollPrev, setCanScrollPrev] = useState(false);
+  const [canScrollNext, setCanScrollNext] = useState(false);
+
+  useEffect(() => {
+    if (!emblaApi) return;
+    const update = () => {
+      setSelectedIndex(emblaApi.selectedScrollSnap());
+      setScrollSnaps(emblaApi.scrollSnapList());
+      setCanScrollPrev(emblaApi.canScrollPrev());
+      setCanScrollNext(emblaApi.canScrollNext());
+    };
+    update();
+    emblaApi.on("select", update);
+    emblaApi.on("init", update);
+    emblaApi.on("reInit", update);
+    return () => {
+      emblaApi.off("select", update);
+      emblaApi.off("init", update);
+      emblaApi.off("reInit", update);
+    };
+  }, [emblaApi]);
+
+  /* --- Scroll-to-top button --- */
+  const scrollTopRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const btn = scrollTopRef.current;
+    if (!btn) return;
+    const onScroll = () => {
+      if (window.scrollY > 200) {
+        btn.classList.remove("opacity-0", "invisible");
+        btn.classList.add("opacity-100", "visible");
+      } else {
+        btn.classList.add("opacity-0", "invisible");
+        btn.classList.remove("opacity-100", "visible");
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const galleryImages = [
     "/customer-1.jpg",
@@ -180,6 +232,13 @@ export default function Home() {
                 View Gallery
               </button>
             </div>
+            {/* Scroll-down indicator */}
+            <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce md:hidden" aria-hidden="true">
+              <ChevronDown className="w-8 h-8 text-white/70" />
+            </div>
+            <div className="hidden md:absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce" aria-hidden="true">
+              <ChevronDown className="w-10 h-10 text-white/70" />
+            </div>
           </div>
         </div>
       </div>
@@ -261,7 +320,8 @@ export default function Home() {
             </button>
           </div>
 
-          <div className="columns-1 md:columns-2 lg:columns-3 gap-6 space-y-6">
+          {/* Desktop: Masonry grid */}
+          <div className="hidden md:block columns-1 md:columns-2 lg:columns-3 gap-6 space-y-6">
             {galleryImages.map((src, index) => (
               <div
                 key={index}
@@ -279,6 +339,71 @@ export default function Home() {
             ))}
           </div>
 
+          {/* Mobile: Horizontal swipe carousel */}
+          <div className="md:hidden">
+            <div className="relative">
+              <div
+                className="embla"
+                role="region"
+                aria-label="Customer gallery carousel"
+                ref={emblaRef}
+              >
+                <div className="embla__container flex gap-4 pb-8">
+                  {galleryImages.map((src, index) => (
+                    <div
+                      key={index}
+                      className="embla__slide flex-[0_0_85%] min-w-0 rounded-2xl overflow-hidden shadow-md"
+                    >
+                      <img
+                        src={src}
+                        alt={`Happy customer ${index + 1}`}
+                        width={400}
+                        height={500}
+                        className="w-full h-auto object-cover"
+                        loading="lazy"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+              {/* Carousel dots */}
+              <div className="flex justify-center gap-2 mt-4">
+                {scrollSnaps.map((_, i) => (
+                  <button
+                    key={i}
+                    onClick={() => emblaApi?.scrollTo(i)}
+                    className={`w-2 h-2 rounded-full transition-all ${
+                      i === selectedIndex
+                        ? "bg-orange-500 w-6"
+                        : "bg-stone-300 hover:bg-stone-400"
+                    }`}
+                    aria-label={`Go to slide ${i + 1}`}
+                    aria-current={i === selectedIndex ? "true" : "false"}
+                  />
+                ))}
+              </div>
+              {/* Prev/Next buttons */}
+              <button
+                className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-3 md:translate-x-0 bg-white/90 rounded-full p-2 shadow-lg hover:bg-white transition-colors"
+                onClick={() => emblaApi?.scrollPrev()}
+                disabled={!canScrollPrev}
+                aria-label="Previous slide"
+                aria-disabled={!canScrollPrev}
+              >
+                <ChevronDown className="w-5 h-5 rotate-180 text-stone-700" />
+              </button>
+              <button
+                className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-3 md:-translate-x-0 bg-white/90 rounded-full p-2 shadow-lg hover:bg-white transition-colors"
+                onClick={() => emblaApi?.scrollNext()}
+                disabled={!canScrollNext}
+                aria-label="Next slide"
+                aria-disabled={!canScrollNext}
+              >
+                <ChevronDown className="w-5 h-5 text-stone-700" />
+              </button>
+            </div>
+          </div>
+
           <div className="mt-12 text-center md:hidden">
             <button
               onClick={handlePublicForm}
@@ -289,6 +414,16 @@ export default function Home() {
           </div>
         </div>
       </div>
+
+      {/* Scroll-to-top button */}
+      <button
+        ref={scrollTopRef}
+        className="fixed bottom-24 right-6 z-40 p-3 rounded-full bg-stone-900 text-white shadow-lg hover:bg-stone-700 hover:scale-105 transition-all duration-300 opacity-0 invisible"
+        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        aria-label="Scroll to top"
+      >
+        <ChevronUp className="w-6 h-6" />
+      </button>
 
       {/* CTA Section */}
       <div className="py-32 bg-stone-900 relative overflow-hidden">
