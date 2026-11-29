@@ -9,7 +9,8 @@ import {
   Clock,
   Car,
   ChevronUp,
-  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Logo } from "@/components/Logo";
@@ -352,14 +353,14 @@ export default function Home() {
                   {galleryImages.map((src, index) => (
                     <div
                       key={index}
-                      className="embla__slide flex-[0_0_85%] min-w-0 rounded-2xl overflow-hidden shadow-md"
+                      className="embla__slide flex-[0_0_85%] min-w-0 rounded-2xl overflow-hidden shadow-md aspect-[4/5]"
                     >
                       <img
                         src={src}
                         alt={`Happy customer ${index + 1}`}
                         width={400}
                         height={500}
-                        className="w-full h-auto object-cover"
+                        className="w-full h-full object-cover"
                         loading="lazy"
                       />
                     </div>
@@ -390,7 +391,7 @@ export default function Home() {
                 aria-label="Previous slide"
                 aria-disabled={!canScrollPrev}
               >
-                <ChevronDown className="w-5 h-5 rotate-180 text-stone-700" />
+                <ChevronLeft className="w-5 h-5 text-stone-700" />
               </button>
               <button
                 className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-3 md:-translate-x-0 bg-white/90 rounded-full p-2 shadow-lg hover:bg-white transition-colors"
@@ -399,7 +400,7 @@ export default function Home() {
                 aria-label="Next slide"
                 aria-disabled={!canScrollNext}
               >
-                <ChevronDown className="w-5 h-5 text-stone-700" />
+                <ChevronRight className="w-5 h-5 text-stone-700" />
               </button>
             </div>
           </div>
