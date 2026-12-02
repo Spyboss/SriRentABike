@@ -8,14 +8,15 @@ import {
   Mail,
   Clock,
   Car,
+  ChevronDown,
   ChevronUp,
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Logo } from "@/components/Logo";
-import useEmblaCarousel from "@/vendor/embla-carousel-react";
-import useEmblaCarouselAutoplay from "@/vendor/embla-carousel-autoplay";
+import useEmblaCarousel from "embla-carousel-react";
+import useEmblaCarouselAutoplay from "embla-carousel-autoplay";
 
 export default function Home() {
   const navigate = useNavigate();
